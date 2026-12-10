@@ -20,6 +20,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import sircow.roomfortwo.gamerule.ModGameRules;
 import sircow.roomfortwo.trigger.ModTriggers;
 import sircow.roomfortwo.util.BedOccupancyTracker;
 
@@ -77,6 +78,19 @@ public abstract class LivingEntityMixin {
     @Inject(method = "stopSleeping", at = @At("TAIL"))
     private void roomfortwo$onStopSleepingTail(CallbackInfo ci) {
         BedOccupancyTracker.clearCurrentlyLeaving();
+    }
+
+    @Inject(method = "tick", at = @At("TAIL"))
+    private void roomfortwo$enforceBedRules(CallbackInfo ci) {
+        LivingEntity self = (LivingEntity) (Object) this;
+
+        if (!self.isSleeping() || !(self.level() instanceof ServerLevel serverLevel)) return;
+
+        boolean oneVillagerPerBed = serverLevel.getGameRules().get(ModGameRules.ONE_VILLAGER_PER_BED);
+        boolean villagersCanShareBedWithPlayers = serverLevel.getGameRules().get(ModGameRules.VILLAGERS_CAN_SHARE_BED_WITH_PLAYERS);
+        if (!oneVillagerPerBed && villagersCanShareBedWithPlayers) return;
+
+        self.getSleepingPos().ifPresent(pos -> BedOccupancyTracker.enforceBedRules(serverLevel, pos));
     }
 
     @Inject(method = "tick", at = @At("TAIL"))

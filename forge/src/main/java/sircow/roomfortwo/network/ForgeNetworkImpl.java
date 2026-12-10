@@ -38,4 +38,9 @@ public class ForgeNetworkImpl implements IPlatformNetwork {
 
         ForgeNetworkRegistry.INSTANCE.send(payload, PacketDistributor.PLAYER.with(player));
     }
+
+    @Override
+    public void sendSleepPosition(SleepPosition position) {
+        ForgeNetworkRegistry.INSTANCE.send(new SleepPositionPayload(position), PacketDistributor.SERVER.noArg());
+    }
 }

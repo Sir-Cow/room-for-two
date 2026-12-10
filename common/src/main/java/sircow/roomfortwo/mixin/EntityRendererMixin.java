@@ -17,6 +17,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import sircow.roomfortwo.config.ConfigManager;
 import sircow.roomfortwo.interfaces.RoomForTwoRenderState;
 import sircow.roomfortwo.util.BedOccupancyTracker;
 import sircow.roomfortwo.util.SleepPosition;
@@ -25,9 +26,6 @@ import java.util.Optional;
 
 @Mixin(EntityRenderer.class)
 public class EntityRendererMixin {
-    @Unique private static final int roomfortwo$occupantRenderMaxCount = 64;
-    @Unique private static final double roomfortwo$occupantRenderDist = 32.0D;
-
     @Inject(method = "shouldRender", at = @At("HEAD"), cancellable = true)
     private void roomfortwo$hideLocalPlayerWhileSleeping(Entity entity, Frustum culler, double x, double y, double z, float partialTicks, CallbackInfoReturnable<Boolean> cir) {
         if (entity instanceof Player && entity.hasPose(Pose.SLEEPING)) {
@@ -57,13 +55,15 @@ public class EntityRendererMixin {
         int rank = 0;
 
         // determine what side an occupant is on and cap amount rendered
+        int maxRenderCount = ConfigManager.getClient().maxRenderedOccupants;
+
         for (LivingEntity occupant : entity.level().getEntitiesOfClass(LivingEntity.class, BedOccupancyTracker.bedBox(entity.level(), bedPos), other -> other.isSleeping() && other.getSleepingPos().map(bedPos::equals).orElse(false))) {
             if (occupant.getId() != entity.getId() && roomfortwo$sideOf(occupant) == side && BedOccupancyTracker.getSlot(occupant.getId()) < slot) {
                 rank++;
             }
         }
 
-        if (rank >= roomfortwo$occupantRenderMaxCount / 2) {
+        if (rank >= maxRenderCount / 2) {
             cir.setReturnValue(false);
             return;
         }
@@ -73,8 +73,9 @@ public class EntityRendererMixin {
         double dx = x - bedCenter.x;
         double dy = y - bedCenter.y;
         double dz = z - bedCenter.z;
+        double renderDist = ConfigManager.getClient().renderDistance;
 
-        if (dx * dx + dy * dy + dz * dz <= roomfortwo$occupantRenderDist * roomfortwo$occupantRenderDist) {
+        if (dx * dx + dy * dy + dz * dz <= renderDist * renderDist) {
             cir.setReturnValue(true);
         }
     }
