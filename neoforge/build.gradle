@@ -8,6 +8,14 @@ repositories {
         name = 'RyanHCode'
         url = 'https://maven.ryanhcode.dev/releases'
     }
+    maven {
+        name = "Xander Maven"
+        url = "https://maven.isxander.dev/releases"
+    }
+    maven {
+        name = "Shedaniel"
+        url = "https://maven.shedaniel.me/"
+    }
 }
 
 neoForge {
@@ -51,6 +59,8 @@ dependencies {
             attribute(Attribute.of('io.github.mcgradleconventions.loader', String), 'common')
         }
     }
+    implementation "dev.isxander:yet-another-config-lib:${yacl_version}-neoforge"
+    implementation "me.shedaniel.cloth:cloth-config-neoforge:${cloth_config_version}"
 }
 
 def loaderAttribute = Attribute.of('io.github.mcgradleconventions.loader', String)

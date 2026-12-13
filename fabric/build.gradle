@@ -12,6 +12,14 @@ repositories {
         name = "RyanHCode"
         url = "https://maven.ryanhcode.dev/releases"
     }
+    maven {
+        name = "Xander Maven"
+        url = "https://maven.isxander.dev/releases"
+    }
+    maven {
+        name = "Shedaniel"
+        url = "https://maven.shedaniel.me/"
+    }
 }
 
 dependencies {
@@ -20,6 +28,10 @@ dependencies {
     modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
     modImplementation "maven.modrinth:modmenu:${project.modmenu_version}"
+    modImplementation "dev.isxander:yet-another-config-lib:${yacl_version}-fabric"
+    modImplementation("me.shedaniel.cloth:cloth-config-fabric:${cloth_config_version}") {
+        exclude(group: "net.fabricmc.fabric-api")
+    }
     compileOnly("dev.ryanhcode.sable-companion:sable-companion-common-${minecraft_version}:${sable_companion_version}") {
         attributes {
             attribute(Attribute.of('io.github.mcgradleconventions.loader', String), 'common')

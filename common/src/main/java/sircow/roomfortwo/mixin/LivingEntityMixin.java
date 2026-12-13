@@ -10,6 +10,9 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -18,6 +21,7 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import sircow.roomfortwo.gamerule.ModGameRules;
 import sircow.roomfortwo.trigger.ModTriggers;
 import sircow.roomfortwo.util.BedOccupancyTracker;
 
@@ -60,6 +64,20 @@ public abstract class LivingEntityMixin {
         }
     }
 
+    // compat for other mods that don't use the vanilla BedBlock
+    @Inject(method = "startSleeping", at = @At("TAIL"))
+    private void roomfortwo$clearOccupiedFlag(BlockPos pos, CallbackInfo ci) {
+        LivingEntity self = (LivingEntity) (Object) this;
+        if (!(self.level() instanceof ServerLevel)) return;
+
+        BlockState state = self.level().getBlockState(pos);
+        if (state.getBlock().getClass() == BedBlock.class || !state.hasProperty(BlockStateProperties.OCCUPIED)) return;
+
+        if (state.getValue(BlockStateProperties.OCCUPIED)) {
+            self.level().setBlock(pos, state.setValue(BlockStateProperties.OCCUPIED, false), 3);
+        }
+    }
+
     @Inject(method = "stopSleeping", at = @At("HEAD"))
     private void roomfortwo$onStopSleeping(CallbackInfo ci) {
         LivingEntity self = (LivingEntity) (Object) this;
@@ -68,6 +86,19 @@ public abstract class LivingEntityMixin {
         self.getSleepingPos().ifPresent(pos ->
                 BedOccupancyTracker.updateBedOccupancy(serverLevel, pos, self.getId(), -1, null)
         );
+    }
+
+    @Inject(method = "tick", at = @At("TAIL"))
+    private void roomfortwo$enforceBedRules(CallbackInfo ci) {
+        LivingEntity self = (LivingEntity) (Object) this;
+
+        if (!self.isSleeping() || !(self.level() instanceof ServerLevel serverLevel)) return;
+
+        boolean oneVillagerPerBed = serverLevel.getGameRules().getBoolean(ModGameRules.ONE_VILLAGER_PER_BED);
+        boolean villagersCanShareBedWithPlayers = serverLevel.getGameRules().getBoolean(ModGameRules.VILLAGERS_CAN_SHARE_BED_WITH_PLAYERS);
+        if (!oneVillagerPerBed && villagersCanShareBedWithPlayers) return;
+
+        self.getSleepingPos().ifPresent(pos -> BedOccupancyTracker.enforceBedRules(serverLevel, pos));
     }
 
     @Inject(method = "tick", at = @At("TAIL"))

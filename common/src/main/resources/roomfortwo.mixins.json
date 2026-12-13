@@ -6,9 +6,11 @@
   "mixins": [
     "BedBlockMixin",
     "EntityMixin",
+    "GameRulesMixin",
     "LivingEntityMixin",
+    "MoveToTargetSinkMixin",
     "PlayerMixin",
-    "PoiRecordMixin",
+    "PoiManagerMixin",
     "ServerGamePacketListenerImplMixin",
     "SleepInBedMixin",
     "ValidateNearbyPoiMixin",

@@ -34,4 +34,9 @@ public class NeoForgeNetworkImpl implements IPlatformNetwork {
     public void sendBedOccupancy(ServerPlayer player, Map<Integer, Integer> entitySlots, Map<Integer, SleepPosition> entitySleepPositions) {
         PacketDistributor.sendToPlayer(player, new BedOccupancySyncPayload(entitySlots, entitySleepPositions));
     }
+
+    @Override
+    public void sendSleepPosition(SleepPosition position) {
+        PacketDistributor.sendToServer(new SleepPositionPayload(position));
+    }
 }
