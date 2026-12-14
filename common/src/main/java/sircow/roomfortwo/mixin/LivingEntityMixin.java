@@ -9,6 +9,9 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -61,6 +64,20 @@ public abstract class LivingEntityMixin {
             for (LivingEntity occupant : BedOccupancyTracker.getOccupants(serverLevel, pos)) {
                 if (occupant instanceof ServerPlayer occupantPlayer) ModTriggers.BED_OCCUPANCY.trigger(occupantPlayer);
             }
+        }
+    }
+
+    // compat for other mods that don't use the vanilla AbstractBedBlock
+    @Inject(method = "startSleeping", at = @At("TAIL"))
+    private void roomfortwo$clearOccupiedFlag(BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
+        LivingEntity self = (LivingEntity) (Object) this;
+        if (!(self.level() instanceof ServerLevel)) return;
+
+        BlockState state = self.level().getBlockState(pos);
+        if (state.getBlock().getClass() == BedBlock.class || !state.hasProperty(BlockStateProperties.OCCUPIED)) return;
+
+        if (state.getValue(BlockStateProperties.OCCUPIED)) {
+            self.level().setBlock(pos, state.setValue(BlockStateProperties.OCCUPIED, false), 3);
         }
     }
 
