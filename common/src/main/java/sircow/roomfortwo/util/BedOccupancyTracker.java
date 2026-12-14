@@ -8,11 +8,14 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import sircow.roomfortwo.gamerule.ModGameRules;
 import sircow.roomfortwo.platform.Services;
 
 import java.util.*;
@@ -165,6 +168,78 @@ public final class BedOccupancyTracker {
 
     public static int countOccupantType(ServerLevel level, BlockPos bedPos, Class<? extends LivingEntity> type) {
         return (int) getOccupants(level, bedPos).stream().filter(type::isInstance).count();
+    }
+
+    public static boolean isVillagerBedBlocked(ServerLevel level, BlockPos bedPos) {
+        boolean oneVillagerPerBed = level.getGameRules().getBoolean(ModGameRules.ONE_VILLAGER_PER_BED);
+        boolean villagersCanShareBedWithPlayers = level.getGameRules().getBoolean(ModGameRules.VILLAGERS_CAN_SHARE_BED_WITH_PLAYERS);
+
+        if (oneVillagerPerBed && hasOccupantType(level, bedPos, Villager.class)) return true;
+        return !villagersCanShareBedWithPlayers && hasOccupantType(level, bedPos, Player.class);
+    }
+
+    public static void enforceBedRules(ServerLevel level, BlockPos bedPos) {
+        boolean oneVillagerPerBed = level.getGameRules().getBoolean(ModGameRules.ONE_VILLAGER_PER_BED);
+        boolean villagersCanShareBedWithPlayers = level.getGameRules().getBoolean(ModGameRules.VILLAGERS_CAN_SHARE_BED_WITH_PLAYERS);
+        List<LivingEntity> occupants = getOccupants(level, bedPos);
+
+        if (!villagersCanShareBedWithPlayers) {
+            boolean hasVillager = occupants.stream().anyMatch(Villager.class::isInstance);
+            boolean hasPlayer = occupants.stream().anyMatch(Player.class::isInstance);
+
+            if (hasVillager && hasPlayer) {
+                for (LivingEntity occupant : occupants) {
+                    if (occupant instanceof Player) occupant.stopSleeping();
+                }
+                return;
+            }
+        }
+
+        if (oneVillagerPerBed) {
+            Villager keeper = null;
+
+            for (LivingEntity occupant : occupants) {
+                if (!(occupant instanceof Villager villager)) continue;
+                if (keeper == null) keeper = villager;
+                else {
+                    villager.stopSleeping();
+                    releaseBedClaimIfBlocked(level, bedPos, villager, keeper);
+                }
+            }
+
+            if (keeper != null) repairStrayBedClaim(level, bedPos, keeper);
+        }
+    }
+
+    private static void releaseBedClaimIfBlocked(ServerLevel level, BlockPos bedPos, Villager villager, Villager keeper) {
+        if (!hasHome(level, villager, bedPos)) return;
+
+        villager.getBrain().eraseMemory(MemoryModuleType.HOME);
+        villager.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+        villager.getBrain().eraseMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
+
+        if (!hasHome(level, keeper, bedPos)) level.getPoiManager().release(bedPos);
+    }
+
+    private static void repairStrayBedClaim(ServerLevel level, BlockPos bedPos, Villager keeper) {
+        if (!hasHome(level, keeper, bedPos)) return;
+        if (level.getPoiManager().getFreeTickets(bedPos) <= 0) return;
+
+        level.getPoiManager().take(type -> type.is(PoiTypes.HOME), (type, pos) -> pos.equals(bedPos), bedPos, 1);
+    }
+
+    private static boolean hasHome(ServerLevel level, Villager villager, BlockPos bedPos) {
+        Optional<GlobalPos> home = villager.getBrain().getMemory(MemoryModuleType.HOME);
+
+        return home.isPresent() && home.get().dimension().equals(level.dimension()) && home.get().pos().equals(bedPos);
+    }
+
+    public static void applyClientSleepPosition(ServerPlayer player, SleepPosition sleepPos) {
+        setServerSleepPos(player.getId(), sleepPos);
+
+        if (player.getSleepingPos().isPresent() && player.level() instanceof ServerLevel serverLevel) {
+            Services.NETWORK.broadcastSleepPosition(serverLevel, player.getSleepingPos().get(), Map.of(player.getId(), sleepPos));
+        }
     }
 
     public static void updateBedOccupancy(ServerLevel level, BlockPos bedPos, int leavingEntityId, int enteringEntityId, Vec3 enteringPos) {

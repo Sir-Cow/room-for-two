@@ -1,5 +1,6 @@
 package sircow.roomfortwo.network;
 
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -38,5 +39,10 @@ public class FabricNetworkImpl implements IPlatformNetwork {
     @Override
     public void sendBedOccupancy(ServerPlayer player, Map<Integer, Integer> entitySlots, Map<Integer, SleepPosition> entitySleepPositions) {
         FabricNetworkRegistry.sendBedOccupancySync(player, new BedOccupancySyncPayload(entitySlots, entitySleepPositions));
+    }
+
+    @Override
+    public void sendSleepPosition(SleepPosition position) {
+        ClientPlayNetworking.send(new FabricNetworkRegistry.SleepPositionPacket(new SleepPositionPayload(position)));
     }
 }

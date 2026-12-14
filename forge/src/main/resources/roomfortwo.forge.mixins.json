@@ -4,7 +4,9 @@
   "package": "sircow.roomfortwo.mixin",
   "refmap": "${mod_id}.refmap.json",
   "compatibilityLevel": "JAVA_17",
-  "mixins": [],
+  "mixins": [
+    "SetClosestHomeAsWalkTargetMixin"
+  ],
   "client": [],
   "server": [],
   "injectors": {

@@ -24,7 +24,11 @@
       "sircow.roomfortwo.network.FabricNetworkRegistry"
     ],
     "client": [
-      "sircow.roomfortwo.network.FabricNetworkRegistry"
+      "sircow.roomfortwo.network.FabricNetworkRegistry",
+      "sircow.roomfortwo.client.FabricRoomForTwoClient"
+    ],
+    "modmenu": [
+      "sircow.roomfortwo.config.ModMenuCompat"
     ]
   },
   "mixins": [

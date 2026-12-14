@@ -19,9 +19,15 @@ public class FabricNetworkRegistry implements ModInitializer, ClientModInitializ
             Constants.id("bed_occupancy_sync"),
             BedOccupancySyncPacket::new
     );
+    public static final PacketType<SleepPositionPacket> SLEEP_POSITION = PacketType.create(
+            Constants.id("sleep_position"),
+            SleepPositionPacket::new
+    );
 
     @Override
     public void onInitialize() {
+        ServerPlayNetworking.registerGlobalReceiver(SLEEP_POSITION, (packet, player, responseSender) -> BedOccupancyTracker.applyClientSleepPosition(player, packet.payload.position()));
+
         CommandRegistrationCallback.EVENT.register((dispatcher, buildContext, selection) -> {
             SleepPosCommand.register(dispatcher);
             BedCheckCommand.register(dispatcher);
@@ -56,6 +62,28 @@ public class FabricNetworkRegistry implements ModInitializer, ClientModInitializ
         @Override
         public PacketType<?> getType() {
             return BED_OCCUPANCY_SYNC;
+        }
+    }
+
+    public static class SleepPositionPacket implements FabricPacket {
+        private final SleepPositionPayload payload;
+
+        public SleepPositionPacket(FriendlyByteBuf buf) {
+            this.payload = new SleepPositionPayload(buf);
+        }
+
+        public SleepPositionPacket(SleepPositionPayload payload) {
+            this.payload = payload;
+        }
+
+        @Override
+        public void write(FriendlyByteBuf buf) {
+            payload.write(buf);
+        }
+
+        @Override
+        public PacketType<?> getType() {
+            return SLEEP_POSITION;
         }
     }
 }

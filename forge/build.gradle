@@ -46,7 +46,20 @@ legacyForge {
 
 sourceSets.main.resources.srcDir 'src/generated/resources'
 
+repositories {
+    maven {
+        name = "Shedaniel"
+        url = "https://maven.shedaniel.me/"
+    }
+    maven {
+        name = "Xander Maven"
+        url = "https://maven.isxander.dev/releases"
+    }
+}
+
 dependencies {
+    modImplementation "me.shedaniel.cloth:cloth-config-forge:${cloth_config_version}"
+    modImplementation "dev.isxander:yet-another-config-lib:${yacl_version}-forge"
     compileOnly project(":common")
     annotationProcessor("org.spongepowered:mixin:0.8.7:processor")
 }

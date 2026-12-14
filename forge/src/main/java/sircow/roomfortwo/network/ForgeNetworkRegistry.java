@@ -1,6 +1,7 @@
 package sircow.roomfortwo.network;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
@@ -33,11 +34,30 @@ public class ForgeNetworkRegistry {
                 ForgeNetworkRegistry::handleClientPayload,
                 Optional.of(NetworkDirection.PLAY_TO_CLIENT)
         );
+
+        INSTANCE.registerMessage(
+                1,
+                SleepPositionPayload.class,
+                SleepPositionPayload::write,
+                SleepPositionPayload::new,
+                ForgeNetworkRegistry::handleServerPayload,
+                Optional.of(NetworkDirection.PLAY_TO_SERVER)
+        );
     }
 
     private static void handleClientPayload(BedOccupancySyncPayload payload, Supplier<NetworkEvent.Context> contextSupplier) {
         NetworkEvent.Context context = contextSupplier.get();
         context.enqueueWork(() -> Minecraft.getInstance().execute(() -> BedOccupancyTracker.updateClientCache(payload.entitySlots(), payload.entitySleepPositions())));
+        context.setPacketHandled(true);
+    }
+
+    private static void handleServerPayload(SleepPositionPayload payload, Supplier<NetworkEvent.Context> contextSupplier) {
+        NetworkEvent.Context context = contextSupplier.get();
+        context.enqueueWork(() -> {
+            ServerPlayer sender = context.getSender();
+
+            if (sender != null) BedOccupancyTracker.applyClientSleepPosition(sender, payload.position());
+        });
         context.setPacketHandled(true);
     }
 }
