@@ -16,8 +16,8 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import sircow.roomfortwo.gamerule.ModGameRules;
 
 import java.nio.file.Path;
@@ -33,14 +33,14 @@ public class PoiManagerMixin {
         if (levelHeightAccessor instanceof ServerLevel level) this.roomfortwo$level = level;
     }
 
-    @Redirect(method = "getInRange", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/ai/village/poi/PoiManager;getInSquare(Ljava/util/function/Predicate;Lnet/minecraft/core/BlockPos;ILnet/minecraft/world/entity/ai/village/poi/PoiManager$Occupancy;)Ljava/util/stream/Stream;"))
-    private Stream<PoiRecord> roomfortwo$uncapHomePoi(PoiManager instance, Predicate<Holder<PoiType>> predicate, BlockPos centre, int radius, PoiManager.Occupancy occupancy) {
+    @Inject(method = "getInRange", at = @At("HEAD"), cancellable = true)
+    private void roomfortwo$uncapHomePoi(Predicate<Holder<PoiType>> predicate, BlockPos centre, int radius, PoiManager.Occupancy occupancy, CallbackInfoReturnable<Stream<PoiRecord>> cir) {
         boolean oneVillagerPerBed = this.roomfortwo$level != null && this.roomfortwo$level.getGameRules().get(ModGameRules.ONE_VILLAGER_PER_BED);
 
-        if (occupancy != PoiManager.Occupancy.HAS_SPACE || oneVillagerPerBed) {
-            return instance.getInSquare(predicate, centre, radius, occupancy);
-        }
+        if (occupancy != PoiManager.Occupancy.HAS_SPACE || oneVillagerPerBed) return;
 
-        return instance.getInSquare(predicate, centre, radius, PoiManager.Occupancy.ANY).filter(record -> record.getPoiType().is(PoiTypes.HOME) || occupancy.getTest().test(record));
+        PoiManager self = (PoiManager) (Object) this;
+
+        cir.setReturnValue(self.getInSquare(predicate, centre, radius, PoiManager.Occupancy.ANY).filter(record -> record.getPos().distSqr(centre) <= radius * radius).filter(record -> record.getPoiType().is(PoiTypes.HOME) || occupancy.getTest().test(record)));
     }
 }
