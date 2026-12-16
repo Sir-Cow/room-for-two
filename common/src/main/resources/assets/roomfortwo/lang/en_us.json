@@ -8,5 +8,27 @@
   "commands.roomfortwo.sleeppos.query": "Current sleep position: %s",
 
   "advancements.roomfortwo.multiple_sleep_in_bed.title": "Is there Room For Two?",
-  "advancements.roomfortwo.multiple_sleep_in_bed.description": "Share a Bed with another occupant"
+  "advancements.roomfortwo.multiple_sleep_in_bed.description": "Share a Bed with another occupant",
+
+  "roomfortwo.message.villager_bed_occupied": "This bed is occupied by a villager",
+  "roomfortwo.message.no_config_screen": "No supported config mod installed, edit the roomfortwo-client.json config file or install a supported config mod (YACL, Cloth)",
+
+  "gamerule.roomfortwo.one_villager_per_bed": "One villager per bed",
+  "gamerule.roomfortwo.one_villager_per_bed.description": "Limits each bed to only allow one villager at a time.",
+  "gamerule.roomfortwo.villagers_can_share_bed_with_players": "Villagers share beds with players",
+  "gamerule.roomfortwo.villagers_can_share_bed_with_players.description": "Villagers can sleep in beds occupied by players.",
+
+  "text.roomfortwo.config.title": "Room For Two",
+  "text.roomfortwo.config.general": "General",
+  "text.roomfortwo.config.max_rendered_occupants": "Max Rendered Occupants",
+  "text.roomfortwo.config.max_rendered_occupants.desc": "Max number of bed occupants rendered at once per bed.",
+  "text.roomfortwo.config.render_distance": "Render Distance From Bed",
+  "text.roomfortwo.config.render_distance.desc": "Max distance bed occupants are rendered.",
+  "text.roomfortwo.config.sleep_position": "Sleep Position",
+  "text.roomfortwo.config.sleep_position.desc": "Your position preference when using a bed.",
+  "text.roomfortwo.config.sleep_position.none": "None",
+  "text.roomfortwo.config.sleep_position.left": "Left",
+  "text.roomfortwo.config.sleep_position.right": "Right",
+  "text.roomfortwo.config.sleep_position.front": "Front",
+  "text.roomfortwo.config.sleep_position.back": "Back"
 }

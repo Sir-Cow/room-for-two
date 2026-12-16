@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.network.PacketDistributor;
 import sircow.roomfortwo.platform.services.IPlatformNetwork;
 import sircow.roomfortwo.util.BedOccupancyTracker;
@@ -33,5 +34,10 @@ public class NeoForgeNetworkImpl implements IPlatformNetwork {
     @Override
     public void sendBedOccupancy(ServerPlayer player, Map<Integer, Integer> entitySlots, Map<Integer, SleepPosition> entitySleepPositions) {
         PacketDistributor.sendToPlayer(player, new BedOccupancySyncPayload(entitySlots, entitySleepPositions));
+    }
+
+    @Override
+    public void sendSleepPosition(SleepPosition position) {
+        ClientPacketDistributor.sendToServer(new SleepPositionPayload(position));
     }
 }
