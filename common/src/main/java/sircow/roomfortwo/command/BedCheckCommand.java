@@ -1,13 +1,13 @@
 package sircow.roomfortwo.command;
 
 import com.mojang.brigadier.CommandDispatcher;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -21,7 +21,7 @@ import java.util.List;
 public class BedCheckCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("bedcheck")
-            .requires(s -> s.permissions().hasPermission(Permissions.COMMANDS_ADMIN))
+            .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_ADMINS))
             .executes(context -> {
                 ServerPlayer player = context.getSource().getPlayerOrException();
                 BlockHitResult hitResult = getPlayerLookTarget(player);

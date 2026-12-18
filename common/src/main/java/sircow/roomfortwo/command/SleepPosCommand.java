@@ -1,10 +1,11 @@
 package sircow.roomfortwo.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import sircow.roomfortwo.util.BedOccupancyTracker;
@@ -13,11 +14,11 @@ import sircow.roomfortwo.util.SleepPosition;
 public class SleepPosCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("sleeppos")
-            .then(Commands.argument("position", StringArgumentType.word())
-                .suggests((context, builder) -> SharedSuggestionProvider.suggest(
-                    new String[]{"left", "right", "front", "back", "none"}, builder))
+            .then(Commands.argument("position", StringArgument.word())
+                .suggests(SuggestionProviders.serverOnly((server, context, builder) -> SuggestionContext.suggest(
+                    new String[]{"left", "right", "front", "back", "none"}, builder)))
                 .executes(context -> {
-                    String posName = StringArgumentType.getString(context, "position");
+                    String posName = StringArgument.getString(context, "position");
                     SleepPosition position = SleepPosition.fromString(posName);
 
                     if (position == null) {

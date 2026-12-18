@@ -22,8 +22,8 @@ public class VillagerGoalPackagesMixin {
         roomfortwo$bedBlocked = BedOccupancyTracker.isVillagerBedBlocked(level, pos);
     }
 
-    @Redirect(method = "validateBedPoi", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;getValue(Lnet/minecraft/world/level/block/state/properties/Property;)Ljava/lang/Comparable;"))
-    private static Comparable<?> roomfortwo$useBlockedState(BlockState state, Property<?> property) {
+    @Redirect(method = "validateBedPoi", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;getValueOrElse(Lnet/minecraft/world/level/block/state/properties/Property;Ljava/lang/Comparable;)Ljava/lang/Comparable;"))
+    private static Comparable<?> roomfortwo$useBlockedState(BlockState state, Property<?> property, Comparable<?> defaultValue) {
         return roomfortwo$bedBlocked;
     }
 }

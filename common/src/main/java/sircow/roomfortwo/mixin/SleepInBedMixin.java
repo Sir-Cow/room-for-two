@@ -31,8 +31,8 @@ public class SleepInBedMixin {
                 && BedOccupancyTracker.isVillagerBedBlocked(level, home.get().pos());
     }
 
-    @Redirect(method = "checkExtraStartConditions", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;getValue(Lnet/minecraft/world/level/block/state/properties/Property;)Ljava/lang/Comparable;"))
-    private Comparable<?> roomfortwo$useBlockedState(BlockState state, Property<?> property) {
+    @Redirect(method = "checkExtraStartConditions", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;getValueOrElse(Lnet/minecraft/world/level/block/state/properties/Property;Ljava/lang/Comparable;)Ljava/lang/Comparable;"))
+    private Comparable<?> roomfortwo$useBlockedState(BlockState state, Property<?> property, Comparable<?> defaultValue) {
         return this.roomfortwo$bedBlocked;
     }
 }
